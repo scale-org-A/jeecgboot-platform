@@ -1,0 +1,102 @@
+# ============================================================================
+# JeecgBoot Docker 环境配置文件
+# ============================================================================
+# 此配置用于 Docker Compose 一键部署环境，通过环境变量覆盖连接信息。
+# 激活方式：SPRING_PROFILES_ACTIVE=docker
+# ============================================================================
+
+server:
+  port: 8088
+  servlet:
+    context-path: /jeecg-boot
+
+spring:
+  application:
+    name: jeecgboot-iot-demo
+  # --------------------------------------------------------------------------
+  # 数据源配置 - MySQL（使用 Docker 服务名作为主机名）
+  # --------------------------------------------------------------------------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://jeecgboot-mysql:3306/jeecg-boot?characterEncoding=UTF-8&useUnicode=true&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+
+  # --------------------------------------------------------------------------
+  # Redis 缓存配置（使用 Docker 服务名）
+  # --------------------------------------------------------------------------
+  redis:
+    host: jeecgboot-redis
+    port: 6379
+    password: jeecgboot
+    database: 0
+    timeout: 6000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-wait: -1ms
+        max-idle: 8
+        min-idle: 0
+
+  # --------------------------------------------------------------------------
+  # Jackson 序列化配置
+  # --------------------------------------------------------------------------
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+# ============================================================================
+# MyBatis-Plus 配置
+# ============================================================================
+mybatis-plus:
+  mapper-locations: classpath*:org/jeecg/modules/**/xml/*Mapper.xml
+  global-config:
+    db-config:
+      id-type: ASSIGN_ID
+      logic-delete-field: delFlag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ============================================================================
+# ThingsBoard 集成配置（使用 Docker 服务名）
+# ============================================================================
+thingsboard:
+  host: http://thingsboard:9090
+  username: tenant@thingsboard.org
+  password: tenant
+  token-expire: 3600
+  connect-timeout: 5000
+  read-timeout: 10000
+
+# ============================================================================
+# JeecgBoot 专用配置
+# ============================================================================
+jeecg:
+  path:
+    upload: /opt/jeecgboot/upload
+  shiro:
+    excludeUrls: /iot/device/telemetry/**,/iot/dashboard/**
+  signatureSecret: jeecgboot_iot_demo_secret_key
+
+# ============================================================================
+# 日志配置（Docker 环境降低日志级别）
+# ============================================================================
+logging:
+  level:
+    org.jeecg.modules.iot: INFO
+    org.jeecg.modules.lab: INFO
+    com.thingsboard: INFO

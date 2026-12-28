@@ -1,0 +1,114 @@
+# ============================================================================
+# JeecgBoot 开发环境配置文件
+# ============================================================================
+# 本文件配置 JeecgBoot 后端服务的运行参数，包括：
+#   - 数据库连接（MySQL/PostgreSQL）
+#   - Redis 缓存连接
+#   - ThingsBoard 平台连接参数
+#   - MyBatis-Plus 配置
+# ============================================================================
+
+server:
+  port: 8080
+  servlet:
+    context-path: /jeecg-boot
+
+spring:
+  application:
+    name: jeecgboot-iot-demo
+  # --------------------------------------------------------------------------
+  # 数据源配置 - MySQL（JeecgBoot 业务数据库）
+  # --------------------------------------------------------------------------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/jeecgboot?characterEncoding=UTF-8&useUnicode=true&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: jeecgboot
+    password: jeecgboot
+    # Druid 连接池配置
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+
+  # --------------------------------------------------------------------------
+  # Redis 缓存配置
+  # --------------------------------------------------------------------------
+  redis:
+    host: localhost
+    port: 6379
+    password: jeecgboot
+    database: 0
+    timeout: 6000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-wait: -1ms
+        max-idle: 8
+        min-idle: 0
+
+  # --------------------------------------------------------------------------
+  # Jackson 序列化配置
+  # --------------------------------------------------------------------------
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+# ============================================================================
+# MyBatis-Plus 配置
+# ============================================================================
+mybatis-plus:
+  mapper-locations: classpath*:org/jeecg/modules/**/xml/*Mapper.xml
+  global-config:
+    db-config:
+      id-type: ASSIGN_ID          # 雪花算法生成主键
+      logic-delete-field: delFlag # 逻辑删除字段
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 开发环境打印 SQL
+
+# ============================================================================
+# ThingsBoard 集成配置
+# ============================================================================
+# 以下配置用于 JeecgBoot 后端调用 ThingsBoard REST API
+thingsboard:
+  # ThingsBoard 服务地址（Docker 环境使用容器名，本地开发使用 localhost）
+  host: http://localhost:9090
+  # ThingsBoard 管理员账号（用于获取 JWT Token）
+  username: tenant@thingsboard.org
+  password: tenant
+  # Token 缓存过期时间（秒），默认 3600 秒（1 小时）
+  token-expire: 3600
+  # API 调用超时时间（毫秒）
+  connect-timeout: 5000
+  read-timeout: 10000
+
+# ============================================================================
+# JeecgBoot 专用配置
+# ============================================================================
+jeecg:
+  # 文件上传路径
+  path:
+    upload: /opt/jeecgboot/upload
+  # Shiro 排除 URL（不需要认证的接口）
+  shiro:
+    excludeUrls: /iot/device/telemetry/**,/iot/dashboard/**
+  # 签名密钥（生产环境请修改）
+  signatureSecret: jeecgboot_iot_demo_secret_key
+
+# ============================================================================
+# 日志配置
+# ============================================================================
+logging:
+  level:
+    org.jeecg.modules.iot: DEBUG      # IoT 模块日志级别
+    org.jeecg.modules.iot.mapper: DEBUG  # Mapper SQL 日志
+    com.thingsboard: DEBUG            # ThingsBoard API 调用日志
